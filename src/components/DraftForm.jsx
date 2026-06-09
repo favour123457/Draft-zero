@@ -1,19 +1,19 @@
-import { Loader2, Wand2 } from 'lucide-react';
+import { Loader2, Zap } from 'lucide-react';
 import { MODES } from '@/config/genlayer';
 
-export function SignalForm({ form, setForm, disabled, onSubmit }) {
+export function DraftForm({ form, setForm, disabled, onSubmit }) {
   const activeMode = MODES.find((mode) => mode.value === form.mode) || MODES[0];
   const update = (key, value) => setForm((current) => ({ ...current, [key]: value }));
 
   return (
     <section className="signal-console">
       <div className="panel-heading">
-        <span>Prompt deck</span>
+        <span>Draft Engine Console</span>
         <strong>{activeMode.hint}</strong>
       </div>
 
       <form className="signal-form" onSubmit={onSubmit}>
-        <div className="mode-grid" role="radiogroup" aria-label="Content mode">
+        <div className="mode-grid" role="radiogroup" aria-label="Draft mode">
           {MODES.map((mode) => (
             <button
               key={mode.value}
@@ -28,48 +28,48 @@ export function SignalForm({ form, setForm, disabled, onSubmit }) {
         </div>
 
         <label className="field span-2">
-          <span>Topic or raw prompt</span>
+          <span>Objective / Raw Prompt</span>
           <textarea
             value={form.topic}
             onChange={(event) => update('topic', event.target.value)}
-            placeholder="Example: launch thread for an AI browser extension that summarizes messy tabs into a daily workspace map"
+            placeholder="Specify draft requirements..."
             rows={6}
             maxLength={900}
           />
         </label>
 
         <label className="field">
-          <span>Audience</span>
+          <span>Target Audience</span>
           <input
             value={form.audience}
             onChange={(event) => update('audience', event.target.value)}
-            placeholder="solo founders, creators, DAO voters..."
+            placeholder="e.g. builders, devs..."
             maxLength={120}
           />
         </label>
 
         <label className="field">
-          <span>Tone</span>
+          <span>Tone / Profile</span>
           <input
             value={form.tone}
             onChange={(event) => update('tone', event.target.value)}
-            placeholder="sharp, calm, contrarian, cinematic..."
+            placeholder="e.g. industrial, sharp..."
             maxLength={120}
           />
         </label>
 
         <label className="field span-2">
-          <span>Constraints</span>
+          <span>Logic Constraints</span>
           <input
             value={form.constraints}
             onChange={(event) => update('constraints', event.target.value)}
-            placeholder="No hype. Include practical examples. Mention privacy. Keep CTA soft."
+            placeholder="e.g. max 5 points, no filler..."
             maxLength={240}
           />
         </label>
 
         <label className="field seed-field">
-          <span>Seed</span>
+          <span>System Seed</span>
           <input
             value={form.seed}
             onChange={(event) => update('seed', event.target.value)}
@@ -79,8 +79,8 @@ export function SignalForm({ form, setForm, disabled, onSubmit }) {
         </label>
 
         <button type="submit" className="signal-submit" disabled={disabled || !form.topic.trim()}>
-          {disabled ? <Loader2 className="spin" size={18} /> : <Wand2 size={18} />}
-          Shape content
+          {disabled ? <Loader2 className="spin" size={18} /> : <Zap size={18} />}
+          EXECUTE DRAFT
         </button>
       </form>
     </section>

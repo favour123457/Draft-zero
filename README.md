@@ -1,55 +1,59 @@
-# SignalSmith
+# DraftZero
 
-SignalSmith is a GenLayer creator studio for shaping rough briefs into structured content assets. It can produce YouTube scripts, X threads, blog outlines, landing copy, and image prompt packs, then save selected outputs into an onchain gallery.
+DraftZero is an industrial-grade high-fidelity drafting engine built on GenLayer. It transforms rough requirements into structured content assets—YouTube scripts, X threads, blog outlines, and image prompt packs—verified by decentralized intelligent contracts and archived onchain.
 
-## What It Does
+## The Vision
 
-- Generates structured JSON content through a GenLayer intelligent contract
-- Supports creator-focused modes for scripts, threads, outlines, landing pages, and image prompts
-- Stores the latest generated result per account
-- Saves selected outputs to a public gallery
-- Shows debug/fallback metadata from the contract
-- Supports a browser session signer and MetaMask on GenLayer StudioNet
+In the era of rapid content production, DraftZero prioritizes **fidelity** and **structure**. By leveraging GenLayer's intelligent contracts, we move beyond simple chat interfaces to a deterministic, schema-driven drafting process that outputs ready-to-use artifacts.
 
-## Contract
+## Features
 
-Deploy this file in GenLayer Studio:
+- **Industrial Logic Engine**: Uses GenLayer intelligent contracts to request and validate structured JSON output.
+- **High-Fidelity Modes**: Calibrated profiles for scripts, threads, outlines, landing pages, and image prompts.
+- **Onchain Archive**: Save verified drafts to a public, immutable gallery for lightweight browsing.
+- **System Trace**: Full visibility into the contract's execution trace and fallback metadata.
+- **Dual Signer Support**: Native support for browser session signers and MetaMask on GenLayer StudioNet.
+
+## Technical Setup
+
+### Smart Contract
+
+The core logic resides in a GenLayer intelligent contract. Deploy the following file using the GenLayer Studio:
 
 ```text
-contract/SignalSmith.py
+contract/DraftZero.py
 ```
 
-It has no constructor inputs. After deployment, add the deployed address to `.env.local`:
+After deployment, update your environment configuration:
 
 ```bash
-VITE_CONTRACT_ADDRESS=0xYOUR_DEPLOYED_SIGNALSMITH_CONTRACT
+VITE_CONTRACT_ADDRESS=0xYOUR_DEPLOYED_DRAFTZERO_ADDRESS
 ```
 
-## Frontend
+### Frontend Application
 
-Install and run:
+The frontend is a high-contrast industrial interface built with React and Vite.
 
 ```bash
+# Install dependencies
 npm install
+
+# Start development server
 npm run dev
-```
 
-Build:
-
-```bash
+# Build for production
 npm run build
 ```
 
-## Contract Functions Used
+## Protocol Functions
 
-| Function | Args | Description |
-|---|---|---|
-| `generate_content` | mode, topic, audience, tone, constraints, seed | Creates and stores the sender's latest generated artifact |
-| `save_last_to_gallery` | none | Saves the sender's latest artifact to the public gallery |
-| `get_last_result` | user_address | Reads the sender's latest generated result |
-| `get_last_debug` | user_address | Reads the sender's latest debug/fallback info |
-| `get_gallery` | limit | Reads recent public gallery items |
+| Function | Description |
+|---|---|
+| `generate_content` | Executes the drafting logic via nondeterministic validators. |
+| `save_last_to_gallery` | Commits the last generated draft to the onchain archive. |
+| `get_last_result` | Retrieves the latest high-fidelity draft for the caller. |
+| `get_gallery` | Fetches recent drafts from the public archive. |
 
-## Notes
+## Identity
 
-The frontend intentionally ships with a placeholder contract address. Deploy the contract first, send the address back, and the app can be wired by setting `VITE_CONTRACT_ADDRESS`.
+**DraftZero** is designed for builders who require structure. It replaces the "blank page" problem with a systematic, high-fidelity starting point.

@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, Boxes, Cpu, Palette, RadioTower } from 'lucide-react';
 import { CONTRACT_ADDRESS } from '@/config/genlayer';
-import { useSignalSmith } from '@/hooks/useSignalSmith';
+import { useDraftZero } from '@/hooks/useDraftZero';
 import { useWallet } from '@/contexts/WalletContext';
-import { Gallery } from '@/components/Gallery';
-import { SignalForm } from '@/components/SignalForm';
-import { ResultStudio } from '@/components/ResultStudio';
+import { Archive } from '@/components/Archive';
+import { DraftForm } from '@/components/DraftForm';
+import { OutputForge } from '@/components/OutputForge';
 import { WalletDock } from '@/components/WalletDock';
 
 const initialForm = {
@@ -20,10 +20,45 @@ const initialForm = {
 function LogoMark() {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true">
-      <path d="M10 34 34 10" />
-      <path d="M12 14h14M12 24h24M22 34h14" />
-      <path d="M34 8v8h8M6 32v8h8" />
+      <rect x="10" y="10" width="28" height="28" fill="none" stroke="currentColor" strokeWidth="4" />
+      <path d="M10 24h28" stroke="currentColor" strokeWidth="4" />
+      <circle cx="24" cy="24" r="4" fill="currentColor" />
     </svg>
+  );
+}
+
+function PersonalizationSection({ engineName, onUpdate, loading }) {
+  const [value, setValue] = useState(engineName);
+
+  useEffect(() => {
+    setValue(engineName);
+  }, [engineName]);
+
+  return (
+    <section className="signal-console" style={{ padding: '24px' }}>
+      <div className="panel-heading" style={{ marginBottom: '16px', borderBottomColor: '#222' }}>
+        <span>Personalization</span>
+        <strong>SYSTEM_OWNER</strong>
+      </div>
+      <div style={{ display: 'flex', gap: '12px' }}>
+        <input
+          className="field"
+          style={{ flexGrow: 1, margin: 0, background: '#000', border: '1px solid #333', color: '#fff', padding: '12px', fontFamily: 'IBM Plex Mono' }}
+          value={value}
+          onChange={(e) => setValue(e.target.value)}
+          placeholder="New Engine Name"
+        />
+        <button
+          type="button"
+          className="text-btn"
+          onClick={() => onUpdate(value)}
+          disabled={loading || value === engineName}
+          style={{ height: '46px' }}
+        >
+          {loading ? '...' : 'UPDATE'}
+        </button>
+      </div>
+    </section>
   );
 }
 
@@ -37,12 +72,15 @@ export default function App() {
     result,
     debug,
     gallery,
+    config,
     generate,
     saveLastToGallery,
     refreshGallery,
     readLast,
     readDebug,
-  } = useSignalSmith();
+    readConfig,
+    updateEngineName,
+  } = useDraftZero();
   const [form, setForm] = useState(initialForm);
   const [formError, setFormError] = useState('');
 
@@ -51,24 +89,27 @@ export default function App() {
       void refreshGallery();
       void readLast();
       void readDebug();
+      void readConfig();
     }
-  }, [initialized, readDebug, readLast, refreshGallery]);
+  }, [initialized, readDebug, readLast, refreshGallery, readConfig]);
 
   const hasOutput = Boolean(result.primary_output);
-  const contractStatus = CONTRACT_ADDRESS ? 'Contract ready' : 'Awaiting deployment';
-  const signerLabel = walletType === 'metamask' ? 'Wallet signer' : 'Session signer';
+  const isOwner = account?.address && config.owner && account.address.toLowerCase() === config.owner.toLowerCase();
+  const contractStatus = CONTRACT_ADDRESS ? 'System connected' : 'Awaiting bridge';
+  const signerLabel = walletType === 'metamask' ? 'Hardware signer' : 'Session signer';
 
   const stats = useMemo(() => [
     ['Mode', form.mode.replaceAll('_', ' ')],
     ['Signer', signerLabel],
-    ['Gallery', `${gallery.length} shown`],
+    ['Gallery', `${gallery.length} items`],
   ], [form.mode, gallery.length, signerLabel]);
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     setFormError('');
-    if (form.topic.trim().length < 8) {
-      setFormError('Give SignalSmith a clearer topic or prompt first.');
+    const engineName = config.engine_name || 'DraftZero';
+    if (form.topic.trim().length < 3) {
+      setFormError(`Feed ${engineName} a more substantial prompt first (min 3 chars).`);
       return;
     }
     try {
@@ -93,40 +134,42 @@ export default function App() {
         <button type="button" className="brand" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
           <span className="brand-symbol"><LogoMark /></span>
           <span>
-            <strong>SignalSmith</strong>
-            <small>GenLayer creator studio</small>
+            <strong>{config.engine_name || 'DraftZero'}</strong>
+            <small>Logic Drafting Unit</small>
           </span>
         </button>
-        <WalletDock />
+        <div className="wallet-dock">
+          {isOwner && <span className="eyebrow" style={{ margin: 0, fontSize: '0.6rem', alignSelf: 'center' }}>SYSTEM_OWNER</span>}
+          <WalletDock />
+        </div>
       </header>
 
       <section className="hero-band">
         <div className="hero-copy">
-          <span className="eyebrow">Onchain generation lab</span>
-          <h1>Shape creator assets, then pin the best ones to a public gallery.</h1>
+          <span className="eyebrow">GenLayer Protocol Engine</span>
+          <h1>{config.engine_name || 'DraftZero'} High-Fidelity.</h1>
           <p>
-            SignalSmith turns a rough idea into structured scripts, threads, landing copy, outlines, or image prompt packs through a GenLayer intelligent contract.
+            An industrial-grade drafting engine running on GenLayer. 
+            Generate verified content artifacts using decentralized logic and LLM validators.
           </p>
           <div className="status-line">
-            <span className={CONTRACT_ADDRESS ? 'status-dot ready' : 'status-dot'} />
-            {contractStatus}
+            <span className={initialized ? 'status-dot ready' : 'status-dot'} />
+            {initialized ? `Operational at ${CONTRACT_ADDRESS.slice(0, 10)}...` : contractStatus}
           </div>
         </div>
 
         <div className="instrument-panel">
-          <div className="dial-grid">
-            {stats.map(([label, value]) => (
-              <div key={label} className="dial">
-                <span>{label}</span>
-                <strong>{value}</strong>
-              </div>
-            ))}
-          </div>
+          {stats.map(([label, value]) => (
+            <div key={label} className="dial">
+              <span>{label}</span>
+              <strong>{value}</strong>
+            </div>
+          ))}
           <div className="signal-card">
-            <RadioTower size={28} />
+            <RadioTower size={24} />
             <div>
-              <span className="eyebrow">Active account</span>
-              <p>{account?.address || 'No signer'}</p>
+              <span>AUTH_ACCOUNT</span>
+              <p>{account?.address || 'UNAUTHORIZED'}</p>
             </div>
           </div>
         </div>
@@ -140,33 +183,43 @@ export default function App() {
       )}
 
       <section className="workbench">
-        <SignalForm form={form} setForm={setForm} disabled={loading || !initialized} onSubmit={handleSubmit} />
-        <ResultStudio result={result} debug={debug} saving={saving} canSave={hasOutput} onSave={handleSave} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          <DraftForm form={form} setForm={setForm} disabled={loading || !initialized} onSubmit={handleSubmit} />
+          
+          {isOwner && (
+            <PersonalizationSection 
+              engineName={config.engine_name}
+              onUpdate={updateEngineName}
+              loading={loading}
+            />
+          )}
+        </div>
+        <OutputForge result={result} debug={debug} saving={saving} canSave={hasOutput} onSave={handleSave} />
       </section>
 
       <section className="mechanics">
         <article>
-          <Cpu size={26} />
-          <h3>Generate</h3>
-          <p>The contract asks validators for strict JSON that the frontend can render immediately.</p>
+          <Cpu size={32} />
+          <h3>GEN_LAYER_LOGIC</h3>
+          <p>Strict schema validation via GenLayer intelligent functions and nondeterministic validators.</p>
         </article>
         <article>
-          <Palette size={26} />
-          <h3>Shape</h3>
-          <p>Modes tune the output for scripts, threads, outlines, landing pages, or image prompts.</p>
+          <Palette size={32} />
+          <h3>DRAFT_CALIBRATION</h3>
+          <p>Custom modes for scripts, threads, and outlines provide industrial-grade content structure.</p>
         </article>
         <article>
-          <Boxes size={26} />
-          <h3>Save</h3>
-          <p>Any last output can be saved to the gallery for lightweight public browsing.</p>
+          <Boxes size={32} />
+          <h3>ARCHIVAL_PROTOCOL</h3>
+          <p>Immutable onchain storage for verified drafts ensures transparency and accessibility.</p>
         </article>
       </section>
 
-      <Gallery items={gallery} onRefresh={() => refreshGallery()} />
+      <Archive items={gallery} onRefresh={() => refreshGallery()} />
 
       <footer className="footer">
-        <span>SignalSmith</span>
-        <span>{CONTRACT_ADDRESS ? 'StudioNet contract configured' : 'Set VITE_CONTRACT_ADDRESS after deployment'}</span>
+        <span>&copy; 2026 {config.engine_name?.toUpperCase() || 'DRAFTZERO'}_SYSTEMS</span>
+        <span>{CONTRACT_ADDRESS ? 'NETWORK_CONNECTED' : 'DISCONNECTED'}</span>
       </footer>
     </main>
   );

@@ -1,4 +1,14 @@
+import { studionet } from 'genlayer-js/chains';
+
 export const CONTRACT_ADDRESS = import.meta.env.VITE_CONTRACT_ADDRESS?.trim() || '';
+
+export const STUDIONET_CHAIN = {
+  ...studionet,
+  rpcUrls: {
+    default: { http: ['https://studio.genlayer.com/api'] },
+    public: { http: ['https://studio.genlayer.com/api'] },
+  },
+};
 
 export const CONTRACT_METHODS = {
   GENERATE_CONTENT: 'generate_content',
@@ -6,6 +16,8 @@ export const CONTRACT_METHODS = {
   GET_LAST_RESULT: 'get_last_result',
   GET_LAST_DEBUG: 'get_last_debug',
   GET_GALLERY: 'get_gallery',
+  SET_ENGINE_NAME: 'set_engine_name',
+  GET_CONFIG: 'get_config',
 };
 
 export const MODES = [

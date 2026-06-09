@@ -1,6 +1,6 @@
 import { RefreshCw } from 'lucide-react';
 
-export function Gallery({ items, onRefresh }) {
+export function Archive({ items, onRefresh }) {
   return (
     <section className="gallery-panel">
       <div className="gallery-head">

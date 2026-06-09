@@ -1,7 +1,7 @@
-import { Copy, Image, ListChecks, Save, Sparkles } from 'lucide-react';
+import { Copy, FileCode, ListChecks, Save, Zap } from 'lucide-react';
 import { useState } from 'react';
 
-export function ResultStudio({ result, debug, onSave, saving, canSave }) {
+export function OutputForge({ result, debug, onSave, saving, canSave }) {
   const [copied, setCopied] = useState(false);
   const hasOutput = Boolean(result?.primary_output);
 
@@ -24,8 +24,8 @@ export function ResultStudio({ result, debug, onSave, saving, canSave }) {
     <section className="result-studio">
       <div className="studio-topline">
         <div>
-          <span className="eyebrow">Generated artifact</span>
-          <h2>{hasOutput ? result.title : 'Signal output appears here'}</h2>
+          <span className="eyebrow">Draft Output</span>
+          <h2>{hasOutput ? result.title : 'Output Forge'}</h2>
         </div>
         {result?.fallback && <span className="fallback-badge">Fallback</span>}
       </div>
@@ -37,23 +37,23 @@ export function ResultStudio({ result, debug, onSave, saving, canSave }) {
           <div className="output-actions">
             <button type="button" className="text-btn" onClick={copyOutput}>
               <Copy size={17} />
-              {copied ? 'Copied' : 'Copy'}
+              {copied ? 'COPIED' : 'COPY'}
             </button>
             <button type="button" className="text-btn" onClick={onSave} disabled={!canSave || saving}>
               <Save size={17} />
-              {saving ? 'Saving' : 'Save to gallery'}
+              {saving ? 'ARCHIVING...' : 'SAVE TO ARCHIVE'}
             </button>
           </div>
 
           <div className="result-grid">
             <div className="result-block">
-              <h3><ListChecks size={18} /> Sections</h3>
+              <h3><ListChecks size={18} /> STRUCTURE</h3>
               <ul>
                 {(result.sections || []).map((item) => <li key={item}>{item}</li>)}
               </ul>
             </div>
             <div className="result-block">
-              <h3><Sparkles size={18} /> Variants</h3>
+              <h3><Zap size={18} /> VARIANTS</h3>
               <ul>
                 {(result.variants || []).map((item) => <li key={item}>{item}</li>)}
               </ul>
@@ -61,18 +61,18 @@ export function ResultStudio({ result, debug, onSave, saving, canSave }) {
           </div>
 
           <div className="tag-row">
-            {(result.tags || []).map((tag) => <span key={tag}>#{tag}</span>)}
+            {(result.tags || []).map((tag) => <span key={tag}>{tag.toUpperCase()}</span>)}
           </div>
         </>
       ) : (
         <div className="empty-output">
-          <Image size={48} />
-          <p>Pick a format, describe the idea, and the contract will generate a structured JSON artifact.</p>
+          <FileCode size={48} />
+          <p>Execute a draft to generate a high-fidelity artifact on GenLayer.</p>
         </div>
       )}
 
       <details className="debug-panel">
-        <summary>Debug trace</summary>
+        <summary>SYSTEM_TRACE_LOG</summary>
         <pre>{JSON.stringify(debug, null, 2)}</pre>
       </details>
     </section>

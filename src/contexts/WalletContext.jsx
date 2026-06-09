@@ -1,7 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
 import { createContext, useCallback, useContext, useMemo, useState } from 'react';
 import { createAccount } from 'genlayer-js';
-import { studionet } from 'genlayer-js/chains';
+import { STUDIONET_CHAIN } from '@/config/genlayer';
 
 const WalletContext = createContext(null);
 
@@ -27,7 +27,7 @@ const makeAutoState = () => {
 };
 
 async function switchToStudioNet(provider) {
-  const chainId = `0x${studionet.id.toString(16)}`;
+  const chainId = `0x${STUDIONET_CHAIN.id.toString(16)}`;
   try {
     await provider.request({
       method: 'wallet_switchEthereumChain',
@@ -39,10 +39,9 @@ async function switchToStudioNet(provider) {
       method: 'wallet_addEthereumChain',
       params: [{
         chainId,
-        chainName: studionet.name,
-        nativeCurrency: studionet.nativeCurrency,
-        rpcUrls: [...studionet.rpcUrls.default.http],
-        blockExplorerUrls: studionet.blockExplorers?.default?.url ? [studionet.blockExplorers.default.url] : undefined,
+        chainName: STUDIONET_CHAIN.name,
+        nativeCurrency: STUDIONET_CHAIN.nativeCurrency,
+        rpcUrls: [...STUDIONET_CHAIN.rpcUrls.default.http],
       }],
     });
   }
